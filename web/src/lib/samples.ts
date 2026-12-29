@@ -12,7 +12,7 @@ type Home = HOME_QUERY_RESULT;
 const job = (
   _id: string, organisation: string, role: string, engagement: Home["experience"][number]["engagement"],
   place: Home["experience"][number]["place"], start: string, end: string | null, summary: string,
-): Home["experience"][number] => ({ _id, organisation, role, engagement, place, start, end, summary, url: null });
+): Home["experience"][number] => ({ _id, organisation, role, engagement, place, start, end, yearsOnly: false, summary, url: null });
 
 export const samples: Pick<Home, "projects" | "experience" | "testimonials" | "analysis" | "posts"> = {
   experience: [

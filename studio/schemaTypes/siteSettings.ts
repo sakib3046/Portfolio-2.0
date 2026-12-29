@@ -47,6 +47,27 @@ export const siteSettings = defineType({
       options: {accept: 'application/pdf'},
     }),
     defineField({
+      name: 'education',
+      description: 'Newest first.',
+      type: 'array',
+      group: 'about',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'school',
+          fields: [
+            defineField({name: 'title', title: 'Degree or certificate', type: 'string', validation: (rule) => rule.required()}),
+            defineField({name: 'place', title: 'School or university', type: 'string'}),
+            defineField({name: 'detail', title: 'Year and grade', type: 'string'}),
+          ],
+          preview: {select: {title: 'title', subtitle: 'place'}},
+        }),
+      ],
+    }),
+    defineField({name: 'skills', type: 'array', group: 'about', of: [defineArrayMember({type: 'string'})], options: {layout: 'tags'}}),
+    defineField({name: 'tools', title: 'Software', type: 'array', group: 'about', of: [defineArrayMember({type: 'string'})], options: {layout: 'tags'}}),
+    defineField({name: 'languages', type: 'array', group: 'about', of: [defineArrayMember({type: 'string'})], options: {layout: 'tags'}}),
+    defineField({
       name: 'certificates',
       type: 'array',
       group: 'about',

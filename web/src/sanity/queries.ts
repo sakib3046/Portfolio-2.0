@@ -9,6 +9,8 @@ export const HOME_QUERY = defineQuery(`{
     name, role, headline, intro, about, reelUrl, email, whatsapp,
     "cv": cv.asset->url,
     "portrait": portrait{ alt, "url": asset->url },
+    skills, tools, languages,
+    "education": education[]{ _key, title, place, detail },
     "services": services[]{ _key, title, covers, benefit },
     "certificates": certificates[]{ _key, title, issuer, year, url },
     "socials": socials[]{ _key, label, url }
@@ -18,7 +20,7 @@ export const HOME_QUERY = defineQuery(`{
     "cover": cover{ alt, "url": asset->url }
   },
   "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){
-    _id, organisation, role, engagement, place, start, end, summary, url
+    _id, organisation, role, engagement, place, start, end, yearsOnly, summary, url
   },
   "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },
   "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{

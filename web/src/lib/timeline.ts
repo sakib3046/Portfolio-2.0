@@ -6,6 +6,7 @@ export type Experience = {
   place: string | null;
   start: string; // YYYY-MM-DD
   end: string | null; // null while the work is ongoing
+  yearsOnly: boolean | null; // the months in start and end are not known
   summary: string | null;
   url: string | null;
 };
@@ -20,8 +21,8 @@ export type TimelineItem = Experience & {
   /** Space taken by the bar and its label together, in percent. */
   left: number;
   width: number;
-  /** The label runs left from the end of the bar, because it would not fit to the right. */
-  flip: boolean;
+  /** Where the label sits. Short bars get theirs beside them, so text never crosses the bar's edge. */
+  label: "start" | "end" | "before" | "after";
   lane: number;
 };
 
@@ -33,11 +34,14 @@ export type Timeline = {
   defaultId: string;
 };
 
-const GROUP_ORDER = ["Full-time", "Part-time", "Contract", "Freelance", "Internship"];
+const GROUP_ORDER = ["Full-time", "Own business", "Part-time", "Contract", "Freelance", "Internship"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // Narrowest track the lanes are drawn on, used to estimate how much room a label needs.
 const TRACK_PX = 640;
+// On a full-size screen the track is about twice that wide, so a label up to
+// this many times its bar's width still fits inside.
+const FITS_INSIDE = 2.2;
 // Lets back-to-back jobs share a lane despite rounding.
 const ROUNDING = 0.001;
 
@@ -56,6 +60,13 @@ function duration(months: number) {
   return parts.join(" ");
 }
 
+// With no known months, draw the job across each whole year it touches.
+const wholeYears = (item: Experience): Experience => ({
+  ...item,
+  start: `${item.start.slice(0, 4)}-01-01`,
+  end: item.end && `${item.end.slice(0, 4)}-12-31`,
+});
+
 const labelWidth = (item: Experience) => {
   const second = item.place ? `${item.role}, ${item.place}` : item.role;
   const px = Math.max(item.organisation.length * 9, second.length * 7.6) + 30;
@@ -64,10 +75,19 @@ const labelWidth = (item: Experience) => {
 
 const rightEdge = (item: TimelineItem) => item.left + item.width;
 
+function describeDates({ entry, from, to, ongoing }: { entry: Experience; from: number; to: number; ongoing: boolean }) {
+  const name = entry.yearsOnly ? (month: number) => String(Math.floor(month / 12)) : monthName;
+  if (ongoing) return `Since ${name(from)}`;
+  if (name(from) === name(to)) return name(from);
+  const range = `${name(from)} to ${name(to)}`;
+  return entry.yearsOnly ? range : `${range} (${duration(to - from + 1)})`;
+}
+
 /** Lays out jobs on a shared date axis. Work that overlaps in time gets its own lane. */
 export function buildTimeline(entries: Experience[], today: string): Timeline | null {
   const now = toMonth(today);
   const spans = entries
+    .map((entry) => (entry.yearsOnly ? wholeYears(entry) : entry))
     .filter((entry) => toMonth(entry.start) <= now)
     .map((entry) => {
       const from = toMonth(entry.start);
@@ -82,12 +102,22 @@ export function buildTimeline(entries: Experience[], today: string): Timeline | 
   const axisLength = now + 1 - axisStart;
   const percent = (month: number) => ((month - axisStart) / axisLength) * 100;
 
-  // A job that ends in the month another starts is a handover, not an overlap.
+  // Only count overlaps that are certain. A job that ends in the month another
+  // starts is a handover, and when only the years are known, work may have
+  // started as late as December or ended as early as January.
   type Span = (typeof spans)[number];
-  const until = (span: Span) => (span.ongoing ? now + 1 : Math.max(span.from + 1, span.to));
-  const overlaps = (a: Span, b: Span) => a.from < until(b) && b.from < until(a);
+  const sureFrom = ({ entry, from }: Span) => (entry.yearsOnly ? from + 11 : from);
+  const sureUntil = ({ entry, from, to, ongoing }: Span) => {
+    if (ongoing) return now + 1;
+    return entry.yearsOnly ? to - 11 : Math.max(from + 1, to);
+  };
+  const isSure = (span: Span) => sureFrom(span) < sureUntil(span);
+  const overlaps = (a: Span, b: Span) =>
+    isSure(a) && isSure(b) && sureFrom(a) < sureUntil(b) && sureFrom(b) < sureUntil(a);
   const mostAtOnce = Math.max(
-    ...spans.map(({ from }) => spans.filter((other) => other.from <= from && from < until(other)).length),
+    ...spans.map((span) =>
+      spans.filter((other) => isSure(other) && sureFrom(other) <= sureFrom(span) && sureFrom(span) < sureUntil(other)).length,
+    ),
   );
 
   const names = [...new Set(spans.map((span) => span.entry.engagement))].sort(
@@ -100,18 +130,28 @@ export function buildTimeline(entries: Experience[], today: string): Timeline | 
       .map((span): TimelineItem => {
         const barLeft = percent(span.from);
         const barRight = percent(span.to + 1);
-        const need = Math.max(barRight - barLeft, labelWidth(span.entry));
-        const flip = barLeft + need > 100;
-        const left = flip ? Math.max(0, barRight - need) : barLeft;
-        const right = flip ? barRight : barLeft + need;
+        const text = labelWidth(span.entry);
+        const need = Math.max(barRight - barLeft, text);
+        const beside = text > (barRight - barLeft) * FITS_INSIDE;
+        let label: TimelineItem["label"] = "start";
+        let left = barLeft;
+        let right = barLeft + need;
+        if (beside && barRight + text <= 100) {
+          label = "after";
+          right = barRight + text;
+        } else if (beside && barLeft - text >= 0) {
+          label = "before";
+          left = barLeft - text;
+          right = barRight;
+        } else if (right > 100 + ROUNDING) {
+          label = "end";
+          left = Math.max(0, barRight - need);
+          right = barRight;
+        }
         return {
           ...span.entry,
           ongoing: span.ongoing,
-          dates: span.ongoing
-            ? `Since ${monthName(span.from)}`
-            : span.from === span.to
-              ? monthName(span.from)
-              : `${monthName(span.from)} to ${monthName(span.to)} (${duration(span.to - span.from + 1)})`,
+          dates: describeDates(span),
           alongside: spans
             .filter((other) => other !== span && overlaps(span, other))
             .map((other) => other.entry.organisation)
@@ -120,7 +160,7 @@ export function buildTimeline(entries: Experience[], today: string): Timeline | 
           barWidth: barRight - barLeft,
           left,
           width: right - left,
-          flip,
+          label,
           lane: 0,
         };
       });

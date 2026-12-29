@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildTimeline, type Experience } from "./timeline.ts";
 
 const job = (id: string, start: string, end: string | null, extra: Partial<Experience> = {}): Experience => ({
-  id, organisation: id, role: "Designer", engagement: "Freelance", place: null, summary: null, url: null, start, end, ...extra,
+  id, organisation: id, role: "Designer", engagement: "Freelance", place: null, yearsOnly: false, summary: null, url: null, start, end, ...extra,
 });
 const today = "2026-12-30";
 const find = (timeline: ReturnType<typeof buildTimeline>, id: string) =>
@@ -49,6 +49,28 @@ test("describes dates", () => {
   assert.equal(find(timeline, "a").dates, "Mar 2022 to Jun 2024 (2 years 4 months)");
   assert.equal(find(timeline, "b").dates, "Since Jan 2025");
   assert.equal(find(timeline, "c").dates, "May 2023");
+});
+
+test("short bars get their label beside them, long bars inside", () => {
+  const timeline = buildTimeline([
+    job("long", "2017-01-01", null), job("short-old", "2018-03-01", "2018-05-30"), job("short-new", "2026-09-01", null),
+  ], today)!;
+  assert.equal(find(timeline, "long").label, "start");
+  assert.equal(find(timeline, "short-old").label, "after");
+  assert.equal(find(timeline, "short-new").label, "before");
+});
+
+test("year-only jobs show no months and never claim an uncertain overlap", () => {
+  const yearsOnly = true;
+  const timeline = buildTimeline([
+    job("since", "2019-06-01", null, { yearsOnly }), job("one", "2024-06-01", "2024-06-01", { yearsOnly }),
+    job("range", "2021-05-01", "2023-02-01", { yearsOnly }), job("exact", "2021-12-01", "2022-06-30"),
+  ], today)!;
+  assert.equal(find(timeline, "since").dates, "Since 2019");
+  assert.equal(find(timeline, "one").dates, "2024");
+  assert.equal(find(timeline, "range").dates, "2021 to 2023");
+  assert.deepEqual(find(timeline, "one").alongside, []);
+  assert.equal(timeline.mostAtOnce, 3);
 });
 
 test("ongoing bars reach today, and full-time comes first", () => {

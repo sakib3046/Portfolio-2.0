@@ -54,6 +54,16 @@ export type SiteSettings = {
     media?: unknown;
     _type: "file";
   };
+  education?: Array<{
+    title?: string;
+    place?: string;
+    detail?: string;
+    _type: "school";
+    _key: string;
+  }>;
+  skills?: Array<string>;
+  tools?: Array<string>;
+  languages?: Array<string>;
   certificates?: Array<{
     title?: string;
     issuer?: string;
@@ -165,10 +175,16 @@ export type Experience = {
   organisation?: string;
   role?: string;
   engagement?:
-    "Full-time" | "Part-time" | "Contract" | "Freelance" | "Internship";
+    | "Full-time"
+    | "Own business"
+    | "Part-time"
+    | "Contract"
+    | "Freelance"
+    | "Internship";
   place?: "On-site" | "Remote" | "Hybrid";
   start?: string;
   end?: string;
+  yearsOnly?: boolean;
   summary?: string;
   url?: string;
 };
@@ -395,7 +411,7 @@ export type SETTINGS_QUERY_RESULT =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: HOME_QUERY
-// Query: {  "settings": *[_id == "siteSettings"][0]{    name, role, headline, intro, about, reelUrl, email, whatsapp,    "cv": cv.asset->url,    "portrait": portrait{ alt, "url": asset->url },    "services": services[]{ _key, title, covers, benefit },    "certificates": certificates[]{ _key, title, issuer, year, url },    "socials": socials[]{ _key, label, url }  },  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, summary, category, role,    "cover": cover{ alt, "url": asset->url }  },  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){    _id, organisation, role, engagement, place, start, end, summary, url  },  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  },  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  }}
+// Query: {  "settings": *[_id == "siteSettings"][0]{    name, role, headline, intro, about, reelUrl, email, whatsapp,    "cv": cv.asset->url,    "portrait": portrait{ alt, "url": asset->url },    skills, tools, languages,    "education": education[]{ _key, title, place, detail },    "services": services[]{ _key, title, covers, benefit },    "certificates": certificates[]{ _key, title, issuer, year, url },    "socials": socials[]{ _key, label, url }  },  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, summary, category, role,    "cover": cover{ alt, "url": asset->url }  },  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){    _id, organisation, role, engagement, place, start, end, yearsOnly, summary, url  },  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  },  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  }}
 export type HOME_QUERY_RESULT = {
   settings:
     | {
@@ -409,6 +425,10 @@ export type HOME_QUERY_RESULT = {
         whatsapp: null;
         cv: null;
         portrait: null;
+        skills: null;
+        tools: null;
+        languages: null;
+        education: null;
         services: null;
         certificates: null;
         socials: null;
@@ -424,6 +444,10 @@ export type HOME_QUERY_RESULT = {
         whatsapp: null;
         cv: null;
         portrait: null;
+        skills: null;
+        tools: null;
+        languages: null;
+        education: null;
         services: null;
         certificates: null;
         socials: null;
@@ -439,6 +463,10 @@ export type HOME_QUERY_RESULT = {
         whatsapp: null;
         cv: null;
         portrait: null;
+        skills: null;
+        tools: null;
+        languages: null;
+        education: null;
         services: null;
         certificates: null;
         socials: null;
@@ -454,6 +482,10 @@ export type HOME_QUERY_RESULT = {
         whatsapp: null;
         cv: null;
         portrait: null;
+        skills: null;
+        tools: null;
+        languages: null;
+        education: null;
         services: null;
         certificates: null;
         socials: null;
@@ -472,6 +504,15 @@ export type HOME_QUERY_RESULT = {
           alt: string | null;
           url: string | null;
         } | null;
+        skills: Array<string> | null;
+        tools: Array<string> | null;
+        languages: Array<string> | null;
+        education: Array<{
+          _key: string;
+          title: string | null;
+          place: string | null;
+          detail: string | null;
+        }> | null;
         services: Array<{
           _key: string;
           title: string | null;
@@ -509,10 +550,16 @@ export type HOME_QUERY_RESULT = {
     organisation: string | null;
     role: string | null;
     engagement:
-      "Contract" | "Freelance" | "Full-time" | "Internship" | "Part-time";
+      | "Contract"
+      | "Freelance"
+      | "Full-time"
+      | "Internship"
+      | "Own business"
+      | "Part-time";
     place: "Hybrid" | "On-site" | "Remote" | null;
     start: string;
     end: string | null;
+    yearsOnly: boolean | null;
     summary: string | null;
     url: string | null;
   }>;
@@ -631,7 +678,7 @@ export type POST_QUERY_RESULT = {
 declare global {
   interface SanityQueries {
     '*[_id == "siteSettings"][0]{ name, role, headline, intro }': SETTINGS_QUERY_RESULT;
-    '{\n  "settings": *[_id == "siteSettings"][0]{\n    name, role, headline, intro, about, reelUrl, email, whatsapp,\n    "cv": cv.asset->url,\n    "portrait": portrait{ alt, "url": asset->url },\n    "services": services[]{ _key, title, covers, benefit },\n    "certificates": certificates[]{ _key, title, issuer, year, url },\n    "socials": socials[]{ _key, label, url }\n  },\n  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, summary, category, role,\n    "cover": cover{ alt, "url": asset->url }\n  },\n  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){\n    _id, organisation, role, engagement, place, start, end, summary, url\n  },\n  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },\n  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  },\n  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }\n}': HOME_QUERY_RESULT;
+    '{\n  "settings": *[_id == "siteSettings"][0]{\n    name, role, headline, intro, about, reelUrl, email, whatsapp,\n    "cv": cv.asset->url,\n    "portrait": portrait{ alt, "url": asset->url },\n    skills, tools, languages,\n    "education": education[]{ _key, title, place, detail },\n    "services": services[]{ _key, title, covers, benefit },\n    "certificates": certificates[]{ _key, title, issuer, year, url },\n    "socials": socials[]{ _key, label, url }\n  },\n  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, summary, category, role,\n    "cover": cover{ alt, "url": asset->url }\n  },\n  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){\n    _id, organisation, role, engagement, place, start, end, yearsOnly, summary, url\n  },\n  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },\n  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  },\n  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }\n}': HOME_QUERY_RESULT;
     '*[_type == "project" && defined(slug.current)]{ "slug": slug.current }': PROJECT_SLUGS_QUERY_RESULT;
     '*[_type == "project" && slug.current == $slug][0]{\n    _id, title, summary, category, role, problem, insight, strategy, result, lesson,\n    "cover": cover{ alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }\n  }': PROJECT_QUERY_RESULT;
     '*[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }': POSTS_QUERY_RESULT;

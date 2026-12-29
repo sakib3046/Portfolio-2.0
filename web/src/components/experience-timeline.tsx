@@ -43,7 +43,7 @@ export function ExperienceTimeline({ timeline }: { timeline: Timeline }) {
               <li key={year} className="timeline-line" style={{ left: `${at}%` }} aria-hidden="true" />
             ))}
             {group.items.map((item) => (
-              <li key={item.id} className="timeline-item" data-flip={item.flip || undefined}
+              <li key={item.id} className="timeline-item" data-label={item.label}
                 style={{
                   "--lane": item.lane, "--left": `${item.left}%`, "--width": `${item.width}%`,
                   "--bar-left": `${item.barLeft}%`, "--bar-width": `${item.barWidth}%`,

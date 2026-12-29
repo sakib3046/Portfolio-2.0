@@ -20,7 +20,7 @@ export const experience = defineType({
       title: 'Type of work',
       type: 'string',
       options: {
-        list: ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Internship'],
+        list: ['Full-time', 'Own business', 'Part-time', 'Contract', 'Freelance', 'Internship'],
         layout: 'radio',
       },
       validation: (rule) => rule.required(),
@@ -44,6 +44,13 @@ export const experience = defineType({
       description: 'Leave empty if you still work here.',
       type: 'date',
       validation: (rule) => rule.min(rule.valueOfField('start')).error('The end date is before the start date.'),
+    }),
+    defineField({
+      name: 'yearsOnly',
+      title: 'I only know the years',
+      description: 'Shows "2024" instead of months. Use any month in that year for the dates above.',
+      type: 'boolean',
+      initialValue: false,
     }),
     defineField({
       name: 'summary',

@@ -24,6 +24,24 @@ const FALLBACK = {
   ],
 };
 
+type Fact = { _key: string; title: string | null; detail: string; url?: string | null };
+
+function FactList({ title, items }: { title: string; items: Fact[] }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      <ul>
+        {items.map((item) => (
+          <li key={item._key}>
+            {item.url ? <a href={item.url}>{item.title}</a> : <strong>{item.title}</strong>}
+            {item.detail && <span className="soft">{item.detail}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default async function Home() {
   const content = await client.fetch(HOME_QUERY);
   const settings = content.settings;
@@ -47,6 +65,10 @@ export default async function Home() {
   );
   const services = settings?.services?.length ? settings.services : FALLBACK.services;
   const certificates = settings?.certificates ?? [];
+  const education = settings?.education ?? [];
+  const hasBackground = Boolean(
+    education.length || certificates.length || settings?.skills?.length || settings?.tools?.length || settings?.languages?.length,
+  );
   const reel = videoEmbed(settings?.reelUrl);
   const whatsapp = settings?.whatsapp?.replace(/\D/g, "");
   const socials = settings?.socials ?? [];
@@ -54,9 +76,9 @@ export default async function Home() {
 
   const links = [
     projects.length > 0 && ["Work", "#work"],
+    ["About", "#about"],
     timeline && ["Experience", "#experience"],
     ["Services", "#services"],
-    ["About", "#about"],
     posts.length > 0 && ["Blog", "/blog"],
   ].filter((link) => Array.isArray(link));
 
@@ -96,6 +118,26 @@ export default async function Home() {
           </section>
         )}
 
+        <section className="band about-band" id="about">
+          <div className={settings?.portrait?.url ? "about with-portrait" : "about"}>
+            {settings?.portrait?.url && (
+              <div className="portrait">
+                <Image src={settings.portrait.url} alt={settings.portrait.alt ?? `Portrait of ${settings.name ?? "me"}`} fill sizes="(max-width: 700px) 100vw, 540px" />
+              </div>
+            )}
+            <div className="about-text">
+              <h2>A marketer who makes the work too</h2>
+              <p className="whitespace-pre-line text-xl">{settings?.about ?? FALLBACK.about}</p>
+              {(settings?.cv || whatsapp) && (
+                <div className="btn-row">
+                  {settings?.cv && <a href={settings.cv} className="btn">Open my CV (PDF)</a>}
+                  {whatsapp && <a href={`https://wa.me/${whatsapp}`} className="btn line">Message me on WhatsApp</a>}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
         {timeline && (
           <section className="band tint" id="experience">
             <div className="band-head">
@@ -133,33 +175,20 @@ export default async function Home() {
           </section>
         )}
 
-        <section className="band" id="about">
-          <div className={settings?.portrait?.url ? "about with-portrait" : "about"}>
-            {settings?.portrait?.url && (
-              <div className="portrait">
-                <Image src={settings.portrait.url} alt={settings.portrait.alt ?? `Portrait of ${settings.name ?? "me"}`} fill sizes="(max-width: 700px) 100vw, 480px" />
-              </div>
-            )}
-            <h2>A marketer who makes the work too</h2>
-            <div>
-              <p className="whitespace-pre-line text-xl">{settings?.about ?? FALLBACK.about}</p>
-              {settings?.cv && <a href={settings.cv} className="btn mt-8">Open my CV (PDF)</a>}
-              {certificates.length > 0 && (
-                <>
-                  <h3 className="mt-12">Certificates</h3>
-                  <ul className="certificates">
-                    {certificates.map((item) => (
-                      <li key={item._key}>
-                        {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title}</span>}
-                        <span className="soft">{[item.issuer, item.year].filter(Boolean).join(", ")}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
+        {hasBackground && (
+          <section className="band">
+            <div className="band-head"><h2>Training and tools</h2></div>
+            <div className="background">
+              {education.length > 0 && <FactList title="Education" items={education.map((item) => ({ ...item, detail: [item.place, item.detail].filter(Boolean).join(". ") }))} />}
+              {certificates.length > 0 && <FactList title="Certificates" items={certificates.map((item) => ({ ...item, detail: [item.issuer, item.year].filter(Boolean).join(", ") }))} />}
+              {[["Skills", settings?.skills], ["Software", settings?.tools], ["Languages", settings?.languages]].map(([title, items]) =>
+                items?.length ? (
+                  <section key={String(title)}><h3>{title}</h3><p>{new Intl.ListFormat("en").format(items as string[])}</p></section>
+                ) : null,
               )}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {testimonials.length > 0 && (
           <section className="band sun">
