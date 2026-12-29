@@ -15,13 +15,28 @@ export const post = defineType({
       options: {source: 'title'},
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: 'kind',
+      title: 'Where it appears',
+      description: '"How I think" is for marketing analysis, such as a competitor comparison or campaign review.',
+      type: 'string',
+      options: {
+        list: [
+          {title: 'Blog', value: 'blog'},
+          {title: 'How I think', value: 'analysis'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'blog',
+      validation: (rule) => rule.required(),
+    }),
     defineField({name: 'excerpt', description: 'Shown in the post list and in search results.', type: 'text', rows: 3}),
     defineField({
       name: 'topic',
       type: 'string',
       options: {list: ['Marketing', 'Leadership', 'Video', 'Design', 'Photography'], layout: 'radio'},
     }),
-    defineField({name: 'publishedAt', title: 'Date', type: 'date'}),
+    defineField({name: 'publishedAt', title: 'Date', type: 'date', validation: (rule) => rule.required()}),
     defineField({
       name: 'body',
       type: 'array',

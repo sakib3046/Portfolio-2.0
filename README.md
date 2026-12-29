@@ -13,6 +13,11 @@ The site is built to static HTML. `npm run dev` shows published content straight
 The live site updates when Cloudflare rebuilds it: on every push to `main`, and on
 every publish in Sanity once the deploy hook is connected.
 
+Sections with no content are hidden on the live site. While running `npm run dev`, they show
+sample content instead (`web/src/lib/samples.ts`), so the design can still be judged.
+
+Run `npm test` in `web` after changing the experience timeline (`web/src/lib/timeline.ts`).
+
 After changing the content model or a query, run `npm run typegen` in `studio`.
 
 ## Cloudflare build settings

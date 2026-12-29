@@ -1,0 +1,64 @@
+import {ClockIcon} from '@sanity/icons/Clock'
+import {defineField, defineType} from 'sanity'
+
+export const experience = defineType({
+  name: 'experience',
+  title: 'Experience',
+  type: 'document',
+  icon: ClockIcon,
+  description: 'Add one entry per job or client. Overlapping dates are fine: the timeline stacks them.',
+  fields: [
+    defineField({
+      name: 'organisation',
+      title: 'Company or client',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({name: 'role', title: 'Your role', type: 'string', validation: (rule) => rule.required()}),
+    defineField({
+      name: 'engagement',
+      title: 'Type of work',
+      type: 'string',
+      options: {
+        list: ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Internship'],
+        layout: 'radio',
+      },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'place',
+      title: 'Where you worked',
+      type: 'string',
+      options: {list: ['On-site', 'Remote', 'Hybrid'], layout: 'radio'},
+    }),
+    defineField({
+      name: 'start',
+      title: 'Start date',
+      description: 'Only the month and year are shown.',
+      type: 'date',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'end',
+      title: 'End date',
+      description: 'Leave empty if you still work here.',
+      type: 'date',
+      validation: (rule) => rule.min(rule.valueOfField('start')).error('The end date is before the start date.'),
+    }),
+    defineField({
+      name: 'summary',
+      title: 'What you did and what changed',
+      type: 'text',
+      rows: 4,
+    }),
+    defineField({name: 'url', title: 'Website', type: 'url'}),
+  ],
+  orderings: [{name: 'newest', title: 'Newest', by: [{field: 'start', direction: 'desc'}]}],
+  preview: {
+    select: {title: 'organisation', role: 'role', engagement: 'engagement'},
+    prepare: ({title, role, engagement}) => ({
+      title,
+      subtitle: [role, engagement].filter(Boolean).join(', '),
+    }),
+  },
+})

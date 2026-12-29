@@ -15,6 +15,20 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
 export type SiteSettings = {
   _id: string;
   _type: "siteSettings";
@@ -25,13 +39,71 @@ export type SiteSettings = {
   role?: string;
   headline?: string;
   intro?: string;
+  reelUrl?: string;
+  about?: string;
+  portrait?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  cv?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  certificates?: Array<{
+    title?: string;
+    issuer?: string;
+    year?: number;
+    url?: string;
+    _type: "certificate";
+    _key: string;
+  }>;
+  services?: Array<{
+    title?: string;
+    covers?: string;
+    benefit?: string;
+    _type: "service";
+    _key: string;
+  }>;
+  email?: string;
+  whatsapp?: string;
+  socials?: Array<{
+    label?: string;
+    url?: string;
+    _type: "social";
+    _key: string;
+  }>;
 };
 
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Testimonial = {
+  _id: string;
+  _type: "testimonial";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  quote?: string;
+  name?: string;
+  role?: string;
 };
 
 export type Post = {
@@ -42,6 +114,7 @@ export type Post = {
   _rev: string;
   title?: string;
   slug?: Slug;
+  kind?: "blog" | "analysis";
   excerpt?: string;
   topic?: "Marketing" | "Leadership" | "Video" | "Design" | "Photography";
   publishedAt?: string;
@@ -77,26 +150,27 @@ export type Post = {
   >;
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
 export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
+};
+
+export type Experience = {
+  _id: string;
+  _type: "experience";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  organisation?: string;
+  role?: string;
+  engagement?:
+    "Full-time" | "Part-time" | "Contract" | "Freelance" | "Internship";
+  place?: "On-site" | "Remote" | "Hybrid";
+  start?: string;
+  end?: string;
+  summary?: string;
+  url?: string;
 };
 
 export type Project = {
@@ -262,12 +336,15 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | SiteSettings
   | SanityImageAssetReference
-  | Post
+  | SanityFileAssetReference
+  | SiteSettings
   | SanityImageCrop
   | SanityImageHotspot
+  | Testimonial
+  | Post
   | Slug
+  | Experience
   | Project
   | SanityReleaseMetadata
   | SystemRelease
@@ -282,25 +359,188 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_type == "siteSettings"][0]{ name, role, headline, intro }
-export type SETTINGS_QUERY_RESULT = {
-  name: string | null;
-  role: string | null;
-  headline: string | null;
-  intro: string | null;
-} | null;
+// Query: *[_id == "siteSettings"][0]{ name, role, headline, intro }
+export type SETTINGS_QUERY_RESULT =
+  | {
+      name: null;
+      role: null;
+      headline: null;
+      intro: null;
+    }
+  | {
+      name: null;
+      role: string | null;
+      headline: null;
+      intro: null;
+    }
+  | {
+      name: string | null;
+      role: null;
+      headline: null;
+      intro: null;
+    }
+  | {
+      name: string | null;
+      role: string | null;
+      headline: null;
+      intro: null;
+    }
+  | {
+      name: string | null;
+      role: string | null;
+      headline: string | null;
+      intro: string | null;
+    }
+  | null;
 
 // Source: ../web/src/sanity/queries.ts
-// Variable: PROJECTS_QUERY
-// Query: *[_type == "project" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, summary, category, role  }
-export type PROJECTS_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: string;
-  summary: string | null;
-  category: "Campaign" | "Design" | "Motion" | "Photo" | "Video" | null;
-  role: string | null;
-}>;
+// Variable: HOME_QUERY
+// Query: {  "settings": *[_id == "siteSettings"][0]{    name, role, headline, intro, about, reelUrl, email, whatsapp,    "cv": cv.asset->url,    "portrait": portrait{ alt, "url": asset->url },    "services": services[]{ _key, title, covers, benefit },    "certificates": certificates[]{ _key, title, issuer, year, url },    "socials": socials[]{ _key, label, url }  },  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, summary, category, role,    "cover": cover{ alt, "url": asset->url }  },  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){    _id, organisation, role, engagement, place, start, end, summary, url  },  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  },  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  }}
+export type HOME_QUERY_RESULT = {
+  settings:
+    | {
+        name: null;
+        role: null;
+        headline: null;
+        intro: null;
+        about: null;
+        reelUrl: null;
+        email: null;
+        whatsapp: null;
+        cv: null;
+        portrait: null;
+        services: null;
+        certificates: null;
+        socials: null;
+      }
+    | {
+        name: null;
+        role: string | null;
+        headline: null;
+        intro: null;
+        about: null;
+        reelUrl: null;
+        email: null;
+        whatsapp: null;
+        cv: null;
+        portrait: null;
+        services: null;
+        certificates: null;
+        socials: null;
+      }
+    | {
+        name: string | null;
+        role: null;
+        headline: null;
+        intro: null;
+        about: null;
+        reelUrl: null;
+        email: null;
+        whatsapp: null;
+        cv: null;
+        portrait: null;
+        services: null;
+        certificates: null;
+        socials: null;
+      }
+    | {
+        name: string | null;
+        role: string | null;
+        headline: null;
+        intro: null;
+        about: null;
+        reelUrl: null;
+        email: null;
+        whatsapp: null;
+        cv: null;
+        portrait: null;
+        services: null;
+        certificates: null;
+        socials: null;
+      }
+    | {
+        name: string | null;
+        role: string | null;
+        headline: string | null;
+        intro: string | null;
+        about: string | null;
+        reelUrl: string | null;
+        email: string | null;
+        whatsapp: string | null;
+        cv: string | null;
+        portrait: {
+          alt: string | null;
+          url: string | null;
+        } | null;
+        services: Array<{
+          _key: string;
+          title: string | null;
+          covers: string | null;
+          benefit: string | null;
+        }> | null;
+        certificates: Array<{
+          _key: string;
+          title: string | null;
+          issuer: string | null;
+          year: number | null;
+          url: string | null;
+        }> | null;
+        socials: Array<{
+          _key: string;
+          label: string | null;
+          url: string | null;
+        }> | null;
+      }
+    | null;
+  projects: Array<{
+    _id: string;
+    title: string | null;
+    slug: string;
+    summary: string | null;
+    category: "Campaign" | "Design" | "Motion" | "Photo" | "Video" | null;
+    role: string | null;
+    cover: {
+      alt: string | null;
+      url: string | null;
+    } | null;
+  }>;
+  experience: Array<{
+    _id: string;
+    organisation: string | null;
+    role: string | null;
+    engagement:
+      "Contract" | "Freelance" | "Full-time" | "Internship" | "Part-time";
+    place: "Hybrid" | "On-site" | "Remote" | null;
+    start: string;
+    end: string | null;
+    summary: string | null;
+    url: string | null;
+  }>;
+  testimonials: Array<{
+    _id: string;
+    quote: string | null;
+    name: string | null;
+    role: string | null;
+  }>;
+  analysis: Array<{
+    _id: string;
+    title: string | null;
+    slug: string;
+    excerpt: string | null;
+    topic:
+      "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+    publishedAt: string | null;
+  }>;
+  posts: Array<{
+    _id: string;
+    title: string | null;
+    slug: string;
+    excerpt: string | null;
+    topic:
+      "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+    publishedAt: string | null;
+  }>;
+};
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: PROJECT_SLUGS_QUERY
@@ -331,13 +571,71 @@ export type PROJECT_QUERY_RESULT = {
   } | null;
 } | null;
 
+// Source: ../web/src/sanity/queries.ts
+// Variable: POSTS_QUERY
+// Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, excerpt, topic, publishedAt  }
+export type POSTS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: string;
+  excerpt: string | null;
+  topic: "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+  publishedAt: string | null;
+}>;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: POST_QUERY
+// Query: *[_type == "post" && slug.current == $slug][0]{    _id, title, excerpt, topic, publishedAt,    body[]{      ...,      _type == "image" => {        alt, "url": asset->url,        "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height      }    }  }
+export type POST_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  excerpt: string | null;
+  topic: "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+  publishedAt: string | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string | null;
+        _type: "image";
+        _key: string;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+      }
+  > | null;
+} | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_type == "siteSettings"][0]{ name, role, headline, intro }': SETTINGS_QUERY_RESULT;
-    '*[_type == "project" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, summary, category, role\n  }': PROJECTS_QUERY_RESULT;
+    '*[_id == "siteSettings"][0]{ name, role, headline, intro }': SETTINGS_QUERY_RESULT;
+    '{\n  "settings": *[_id == "siteSettings"][0]{\n    name, role, headline, intro, about, reelUrl, email, whatsapp,\n    "cv": cv.asset->url,\n    "portrait": portrait{ alt, "url": asset->url },\n    "services": services[]{ _key, title, covers, benefit },\n    "certificates": certificates[]{ _key, title, issuer, year, url },\n    "socials": socials[]{ _key, label, url }\n  },\n  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, summary, category, role,\n    "cover": cover{ alt, "url": asset->url }\n  },\n  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){\n    _id, organisation, role, engagement, place, start, end, summary, url\n  },\n  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },\n  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  },\n  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }\n}': HOME_QUERY_RESULT;
     '*[_type == "project" && defined(slug.current)]{ "slug": slug.current }': PROJECT_SLUGS_QUERY_RESULT;
     '*[_type == "project" && slug.current == $slug][0]{\n    _id, title, summary, category, role, problem, insight, strategy, result, lesson,\n    "cover": cover{ alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }\n  }': PROJECT_QUERY_RESULT;
+    '*[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }': POSTS_QUERY_RESULT;
+    '*[_type == "post" && slug.current == $slug][0]{\n    _id, title, excerpt, topic, publishedAt,\n    body[]{\n      ...,\n      _type == "image" => {\n        alt, "url": asset->url,\n        "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height\n      }\n    }\n  }': POST_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

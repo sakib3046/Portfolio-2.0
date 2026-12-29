@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "preview": "npm run build && wrangler dev"
+    "preview": "npm run build && wrangler dev",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@sanity/image-url": "^2.2.0",
