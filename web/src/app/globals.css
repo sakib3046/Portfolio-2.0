@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-hot: #ff5b2e;
+  --color-sky: #b9dcff;
+  --color-sun: #ffd23e;
+  --color-ink: #1d0f14;
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

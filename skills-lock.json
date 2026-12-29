@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "sanity-best-practices": {
+      "commit": "535d0f7f665131857b25ade4747bb648e00355b3",
+      "computedHash": "24a5530335e1f0ac3da122288d8d327fc4c5c19f4e99d6e3376c366944ed9b46",
+      "skillPath": "skills/sanity-best-practices/SKILL.md",
+      "source": "sanity-io/agent-toolkit",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
