@@ -41,7 +41,7 @@ export function SlicedBottle() {
       <div className="slice-caption">
         <p aria-live="polite">
           {open === null
-            ? "One sample campaign, six kinds of work. Pick a strip to open it."
+            ? "One sample campaign, six kinds of work and one person doing them. Pick a strip to open it."
             : slices[open].caption}
         </p>
         {open !== null && <button type="button" onClick={() => setOpen(null)}>Show all six</button>}

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BottleCover } from "@/components/bottle-cover";
 import { PostGrid } from "@/components/post-grid";
-import { SiteNav } from "@/components/site-nav";
 import { formatDate } from "@/lib/format";
 import { client } from "@/sanity/client";
 import { POST_QUERY, POSTS_QUERY } from "@/sanity/queries";
@@ -49,7 +48,6 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
     <>
       <header className="page-hero" data-tone="sun">
-        <SiteNav current="/blog" />
         <div className="post-head">
           <p className="crumb"><Link href="/blog">All posts</Link></p>
           <h1>{post.title}</h1>

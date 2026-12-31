@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ProjectGrid } from "@/components/project-grid";
-import { SiteNav } from "@/components/site-nav";
 import { client } from "@/sanity/client";
 import { PROJECTS_QUERY } from "@/sanity/queries";
 
@@ -21,7 +20,6 @@ export default async function Work() {
   return (
     <>
       <header className="page-hero" data-tone="pink">
-        <SiteNav current="/work" />
         <div className="hero-text">
           <h1>Work that has a job to do</h1>
           <p>Branding, social campaigns, motion, illustration and print. Pick a strip to open a project, or see them all below.</p>

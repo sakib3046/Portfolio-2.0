@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Familjen_Grotesk, Shrikhand } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteNav } from "@/components/site-nav";
 import { client } from "@/sanity/client";
 import { SITE_QUERY } from "@/sanity/queries";
 import "./globals.css";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${familjen.variable} ${shrikhand.variable} ${caveat.variable} antialiased`}>
       <body>
+        <SiteNav />
         {children}
         <SiteFooter />
       </body>

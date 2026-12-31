@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { PostGrid } from "@/components/post-grid";
 import { ProjectGrid } from "@/components/project-grid";
-import { SiteNav } from "@/components/site-nav";
 import { SlicedBottle } from "@/components/sliced-bottle";
 import { videoEmbed } from "@/lib/format";
 import { sampleTestimonials, showSamples } from "@/lib/samples";
@@ -65,23 +64,24 @@ export default async function Home() {
 
   return (
     <>
-      {sampled && (
-        <p className="bg-ink px-4 py-2 text-center text-white">
-          Preview: the testimonials are samples. The live site hides them until you add real ones.
-        </p>
-      )}
       <header className="hero">
-        <SiteNav />
-        <div className="hero-text">
+        <div className="hero-title">
+          <p className="hello">Hi, I&rsquo;m <strong>{settings?.name ?? "a creative visualizer"}</strong></p>
           <h1>{settings?.headline ?? FALLBACK.headline}</h1>
-          <div>
-            <p>{settings?.intro ?? FALLBACK.intro}</p>
-            <div className="btn-row">
-              {projects.length > 0
-                ? <Link href="/work" className="btn">See my work</Link>
-                : <a href="#services" className="btn">See what I do</a>}
-              {timeline && <a href="#experience" className="btn line">My experience</a>}
-            </div>
+        </div>
+        {settings?.portrait?.url && (
+          <div className="me">
+            <Image src={settings.portrait.url} alt={settings.portrait.alt ?? `Portrait of ${settings.name ?? "me"}`} fill sizes="(max-width: 700px) 100vw, 520px" priority />
+            <a href="#about">Me</a>
+          </div>
+        )}
+        <div className="hero-intro">
+          <p>{settings?.intro ?? FALLBACK.intro}</p>
+          <div className="btn-row">
+            {projects.length > 0
+              ? <Link href="/work" className="btn">See my work</Link>
+              : <a href="#services" className="btn">See what I do</a>}
+            {timeline && <a href="#experience" className="btn line">My experience</a>}
           </div>
         </div>
         <SlicedBottle />
@@ -95,20 +95,15 @@ export default async function Home() {
           </section>
         )}
 
-        <section className="band about-band" id="about">
-          <div className={settings?.portrait?.url ? "about with-portrait" : "about"}>
-            {settings?.portrait?.url && (
-              <div className="portrait">
-                <Image src={settings.portrait.url} alt={settings.portrait.alt ?? `Portrait of ${settings.name ?? "me"}`} fill sizes="(max-width: 700px) 100vw, 540px" />
-              </div>
-            )}
-            <div className="about-text">
-              <h2>A marketer who makes the work too</h2>
-              <p className="whitespace-pre-line text-xl">{settings?.about ?? FALLBACK.about}</p>
+        <section className="band sun" id="about">
+          <div className="about">
+            <h2>A marketer who makes the work too</h2>
+            <div>
+              <p>{settings?.about ?? FALLBACK.about}</p>
               {(settings?.cv || whatsapp) && (
                 <div className="btn-row">
                   {settings?.cv && <a href={settings.cv} className="btn">Open my CV (PDF)</a>}
-                  {whatsapp && <a href={`https://wa.me/${whatsapp}`} className="btn line">Message me on WhatsApp</a>}
+                  {whatsapp && <a href={`https://wa.me/${whatsapp}`} className="btn">Message me on WhatsApp</a>}
                 </div>
               )}
             </div>
@@ -169,7 +164,7 @@ export default async function Home() {
 
         {testimonials.length > 0 && (
           <section className="band sun">
-            <div className="band-head"><h2>What people say</h2></div>
+            <div className="band-head"><h2>What people say</h2>{sampled && <p>Samples, shown only in the local preview.</p>}</div>
             <ul className="quotes" tabIndex={0} aria-label="Testimonials">
               {testimonials.map((item) => (
                 <li key={item._id}>

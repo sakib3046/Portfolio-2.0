@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PostGrid } from "@/components/post-grid";
-import { SiteNav } from "@/components/site-nav";
 import { client } from "@/sanity/client";
 import { POSTS_QUERY } from "@/sanity/queries";
 
@@ -14,7 +13,6 @@ export default async function Blog() {
   return (
     <>
       <header className="page-hero" data-tone="sun">
-        <SiteNav current="/blog" />
         <div className="hero-text">
           <h1>Notes from both sides of the brief</h1>
           <p>Short, practical posts on planning the marketing and making the work.</p>

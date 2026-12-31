@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { SiteNav } from "@/components/site-nav";
 import { client } from "@/sanity/client";
 import { CERTIFICATES_QUERY } from "@/sanity/queries";
 
@@ -24,7 +23,6 @@ export default async function Certificates() {
   return (
     <>
       <header className="page-hero" data-tone="sky">
-        <SiteNav current="/certificates" />
         <div className="hero-text">
           <h1>Still learning, with proof</h1>
           <p>The courses I have finished and where I studied.</p>

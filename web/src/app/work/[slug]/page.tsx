@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteNav } from "@/components/site-nav";
 import { videoEmbed } from "@/lib/format";
 import { client } from "@/sanity/client";
 import { PROJECT_QUERY, PROJECTS_QUERY } from "@/sanity/queries";
@@ -59,7 +58,6 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   return (
     <>
       <header className="page-hero" data-kind={project.category}>
-        <SiteNav current="/work" />
         <div className="hero-text">
           <div>
             <p className="crumb"><Link href="/work">All work</Link></p>
