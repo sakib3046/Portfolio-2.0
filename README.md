@@ -4,7 +4,7 @@ Portfolio and blog. Content is edited in Sanity; the site is hosted on Cloudflar
 
 | Folder | What it is | Run it |
 |---|---|---|
-| `studio` | Admin panel (Sanity Studio) | `npm run dev`, then http://localhost:3333 |
+| `studio` | Admin panel (Sanity Studio) | https://sakib-portfolio.sanity.studio, or `npm run dev` and http://localhost:3333 |
 | `web` | Website (Next.js) | `npm run dev`, then http://localhost:3000 |
 
 ## How content goes live
@@ -27,7 +27,8 @@ shows sample testimonials until the first real one is added (`web/src/lib/sample
 
 Run `npm test` in `web` after changing the experience timeline (`web/src/lib/timeline.ts`).
 
-After changing the content model or a query, run `npm run typegen` in `studio`.
+After changing the content model or a query, run `npm run typegen` in `studio`. After changing the
+content model, also run `npm run deploy` there: Cloudflare only publishes the website.
 
 ## Cloudflare build settings
 
