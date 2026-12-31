@@ -34,7 +34,14 @@ export const post = defineType({
     defineField({
       name: 'topic',
       type: 'string',
-      options: {list: ['Marketing', 'Leadership', 'Video', 'Design', 'Photography'], layout: 'radio'},
+      options: {list: ['Marketing', 'Planning', 'Leadership', 'Video', 'Design', 'Photography'], layout: 'radio'},
+    }),
+    defineField({
+      name: 'cover',
+      description: 'Optional. Without one, the post gets a drawing that matches its topic.',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Image description', type: 'string'})],
     }),
     defineField({name: 'publishedAt', title: 'Date', type: 'date', validation: (rule) => rule.required()}),
     defineField({
@@ -50,5 +57,5 @@ export const post = defineType({
       ],
     }),
   ],
-  preview: {select: {title: 'title', subtitle: 'topic'}},
+  preview: {select: {title: 'title', subtitle: 'topic', media: 'cover'}},
 })

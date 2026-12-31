@@ -68,6 +68,14 @@ export type SiteSettings = {
     title?: string;
     issuer?: string;
     year?: number;
+    learned?: string;
+    image?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    };
     url?: string;
     _type: "certificate";
     _key: string;
@@ -126,7 +134,21 @@ export type Post = {
   slug?: Slug;
   kind?: "blog" | "analysis";
   excerpt?: string;
-  topic?: "Marketing" | "Leadership" | "Video" | "Design" | "Photography";
+  topic?:
+    | "Marketing"
+    | "Planning"
+    | "Leadership"
+    | "Video"
+    | "Design"
+    | "Photography";
+  cover?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
   publishedAt?: string;
   body?: Array<
     | {
@@ -173,6 +195,13 @@ export type Experience = {
   _updatedAt: string;
   _rev: string;
   organisation?: string;
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   role?: string;
   engagement?:
     | "Full-time"
@@ -198,8 +227,19 @@ export type Project = {
   title?: string;
   slug?: Slug;
   summary?: string;
-  category?: "Campaign" | "Video" | "Design" | "Motion" | "Photo";
+  category?:
+    | "Campaign"
+    | "Branding"
+    | "Social media"
+    | "Print"
+    | "Illustration"
+    | "Motion"
+    | "Video"
+    | "Photo";
+  featured?: boolean;
+  client?: string;
   role?: string;
+  tools?: Array<string>;
   cover?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -209,6 +249,23 @@ export type Project = {
     _type: "image";
   };
   publishedAt?: string;
+  gallery?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+    _key: string;
+  }>;
+  videoUrl?: string;
+  videoFile?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  link?: string;
   problem?: string;
   insight?: string;
   strategy?: string;
@@ -374,54 +431,66 @@ export type AllSanitySchemaTypes =
   | Geopoint;
 
 // Source: ../web/src/sanity/queries.ts
-// Variable: SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0]{ name, role, headline, intro }
-export type SETTINGS_QUERY_RESULT =
+// Variable: SITE_QUERY
+// Query: *[_id == "siteSettings"][0]{  name, role, intro, email, whatsapp, "socials": socials[]{ _key, label, url }}
+export type SITE_QUERY_RESULT =
   | {
       name: null;
       role: null;
-      headline: null;
       intro: null;
+      email: null;
+      whatsapp: null;
+      socials: null;
     }
   | {
       name: null;
       role: string | null;
-      headline: null;
       intro: null;
+      email: null;
+      whatsapp: null;
+      socials: null;
     }
   | {
       name: string | null;
       role: null;
-      headline: null;
       intro: null;
+      email: null;
+      whatsapp: null;
+      socials: null;
     }
   | {
       name: string | null;
       role: string | null;
-      headline: null;
       intro: null;
+      email: null;
+      whatsapp: null;
+      socials: null;
     }
   | {
       name: string | null;
       role: string | null;
-      headline: string | null;
       intro: string | null;
+      email: string | null;
+      whatsapp: string | null;
+      socials: Array<{
+        _key: string;
+        label: string | null;
+        url: string | null;
+      }> | null;
     }
   | null;
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: HOME_QUERY
-// Query: {  "settings": *[_id == "siteSettings"][0]{    name, role, headline, intro, about, reelUrl, email, whatsapp,    "cv": cv.asset->url,    "portrait": portrait{ alt, "url": asset->url },    skills, tools, languages,    "education": education[]{ _key, title, place, detail },    "services": services[]{ _key, title, covers, benefit },    "certificates": certificates[]{ _key, title, issuer, year, url },    "socials": socials[]{ _key, label, url }  },  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, summary, category, role,    "cover": cover{ alt, "url": asset->url }  },  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){    _id, organisation, role, engagement, place, start, end, yearsOnly, summary, url  },  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  },  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, excerpt, topic, publishedAt  }}
+// Query: {  "settings": *[_id == "siteSettings"][0]{    name, headline, intro, about, reelUrl, whatsapp,    "cv": cv.asset->url,    "portrait": portrait{ alt, "url": asset->url },    skills, tools, languages,    "education": education[]{ _key, title, place, detail },    "services": services[]{ _key, title, covers, benefit },    "certificates": certificates[]{ _key, title, issuer, year, url }  },  "projects": *[_type == "project" && defined(slug.current) && featured == true] | order(publishedAt desc, _id desc)[0...5]{ _id, title, "slug": slug.current, summary, category, "cover": cover{ alt, "url": asset->url } },  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){    _id, organisation, "logo": logo.asset->url, role, engagement, place, start, end, yearsOnly, summary, url  },  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{ _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,  "cover": cover{ alt, "url": asset->url },  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]) },  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{ _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,  "cover": cover{ alt, "url": asset->url },  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]) }}
 export type HOME_QUERY_RESULT = {
   settings:
     | {
         name: null;
-        role: null;
         headline: null;
         intro: null;
         about: null;
         reelUrl: null;
-        email: null;
         whatsapp: null;
         cv: null;
         portrait: null;
@@ -431,16 +500,29 @@ export type HOME_QUERY_RESULT = {
         education: null;
         services: null;
         certificates: null;
-        socials: null;
       }
     | {
         name: null;
-        role: string | null;
         headline: null;
         intro: null;
         about: null;
         reelUrl: null;
-        email: null;
+        whatsapp: null;
+        cv: null;
+        portrait: null;
+        skills: null;
+        tools: Array<string> | null;
+        languages: null;
+        education: null;
+        services: null;
+        certificates: null;
+      }
+    | {
+        name: string | null;
+        headline: null;
+        intro: null;
+        about: null;
+        reelUrl: null;
         whatsapp: null;
         cv: null;
         portrait: null;
@@ -450,54 +532,13 @@ export type HOME_QUERY_RESULT = {
         education: null;
         services: null;
         certificates: null;
-        socials: null;
       }
     | {
         name: string | null;
-        role: null;
-        headline: null;
-        intro: null;
-        about: null;
-        reelUrl: null;
-        email: null;
-        whatsapp: null;
-        cv: null;
-        portrait: null;
-        skills: null;
-        tools: null;
-        languages: null;
-        education: null;
-        services: null;
-        certificates: null;
-        socials: null;
-      }
-    | {
-        name: string | null;
-        role: string | null;
-        headline: null;
-        intro: null;
-        about: null;
-        reelUrl: null;
-        email: null;
-        whatsapp: null;
-        cv: null;
-        portrait: null;
-        skills: null;
-        tools: null;
-        languages: null;
-        education: null;
-        services: null;
-        certificates: null;
-        socials: null;
-      }
-    | {
-        name: string | null;
-        role: string | null;
         headline: string | null;
         intro: string | null;
         about: string | null;
         reelUrl: string | null;
-        email: string | null;
         whatsapp: string | null;
         cv: string | null;
         portrait: {
@@ -526,11 +567,6 @@ export type HOME_QUERY_RESULT = {
           year: number | null;
           url: string | null;
         }> | null;
-        socials: Array<{
-          _key: string;
-          label: string | null;
-          url: string | null;
-        }> | null;
       }
     | null;
   projects: Array<{
@@ -538,8 +574,16 @@ export type HOME_QUERY_RESULT = {
     title: string | null;
     slug: string;
     summary: string | null;
-    category: "Campaign" | "Design" | "Motion" | "Photo" | "Video" | null;
-    role: string | null;
+    category:
+      | "Branding"
+      | "Campaign"
+      | "Illustration"
+      | "Motion"
+      | "Photo"
+      | "Print"
+      | "Social media"
+      | "Video"
+      | null;
     cover: {
       alt: string | null;
       url: string | null;
@@ -548,6 +592,7 @@ export type HOME_QUERY_RESULT = {
   experience: Array<{
     _id: string;
     organisation: string | null;
+    logo: string | null;
     role: string | null;
     engagement:
       | "Contract"
@@ -573,38 +618,93 @@ export type HOME_QUERY_RESULT = {
     _id: string;
     title: string | null;
     slug: string;
+    kind: "analysis";
     excerpt: string | null;
     topic:
-      "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+      | "Design"
+      | "Leadership"
+      | "Marketing"
+      | "Photography"
+      | "Planning"
+      | "Video"
+      | null;
     publishedAt: string | null;
+    cover: {
+      alt: string | null;
+      url: string | null;
+    } | null;
+    minutes: number | 1;
   }>;
   posts: Array<{
     _id: string;
     title: string | null;
     slug: string;
+    kind: "analysis" | "blog" | null;
     excerpt: string | null;
     topic:
-      "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+      | "Design"
+      | "Leadership"
+      | "Marketing"
+      | "Photography"
+      | "Planning"
+      | "Video"
+      | null;
     publishedAt: string | null;
+    cover: {
+      alt: string | null;
+      url: string | null;
+    } | null;
+    minutes: number | 1;
   }>;
 };
 
 // Source: ../web/src/sanity/queries.ts
-// Variable: PROJECT_SLUGS_QUERY
-// Query: *[_type == "project" && defined(slug.current)]{ "slug": slug.current }
-export type PROJECT_SLUGS_QUERY_RESULT = Array<{
+// Variable: PROJECTS_QUERY
+// Query: *[_type == "project" && defined(slug.current)] | order(featured desc, publishedAt desc, _id desc){ _id, title, "slug": slug.current, summary, category, "cover": cover{ alt, "url": asset->url }, featured }
+export type PROJECTS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
   slug: string;
+  summary: string | null;
+  category:
+    | "Branding"
+    | "Campaign"
+    | "Illustration"
+    | "Motion"
+    | "Photo"
+    | "Print"
+    | "Social media"
+    | "Video"
+    | null;
+  cover: {
+    alt: string | null;
+    url: string | null;
+  } | null;
+  featured: boolean | null;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, summary, category, role, problem, insight, strategy, result, lesson,    "cover": cover{ alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }  }
+// Query: *[_type == "project" && slug.current == $slug][0]{    title, summary, category, client, role, tools, link, videoUrl, "video": videoFile.asset->url,    problem, insight, strategy, result, lesson,    "cover": cover{ alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },    "gallery": gallery[]{ _key, caption, alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }  }
 export type PROJECT_QUERY_RESULT = {
-  _id: string;
   title: string | null;
   summary: string | null;
-  category: "Campaign" | "Design" | "Motion" | "Photo" | "Video" | null;
+  category:
+    | "Branding"
+    | "Campaign"
+    | "Illustration"
+    | "Motion"
+    | "Photo"
+    | "Print"
+    | "Social media"
+    | "Video"
+    | null;
+  client: string | null;
   role: string | null;
+  tools: Array<string> | null;
+  link: string | null;
+  videoUrl: string | null;
+  video: string | null;
   problem: string | null;
   insight: string | null;
   strategy: string | null;
@@ -616,29 +716,93 @@ export type PROJECT_QUERY_RESULT = {
     width: number | null;
     height: number | null;
   } | null;
+  gallery: Array<{
+    _key: string;
+    caption: string | null;
+    alt: string | null;
+    url: string | null;
+    width: number | null;
+    height: number | null;
+  }> | null;
 } | null;
 
 // Source: ../web/src/sanity/queries.ts
+// Variable: CERTIFICATES_QUERY
+// Query: *[_id == "siteSettings"][0]{  "certificates": certificates[]{ _key, title, issuer, year, learned, url, "image": image{ "url": asset->url } },  "education": education[]{ _key, title, place, detail }}
+export type CERTIFICATES_QUERY_RESULT =
+  | {
+      certificates: null;
+      education: null;
+    }
+  | {
+      certificates: Array<{
+        _key: string;
+        title: string | null;
+        issuer: string | null;
+        year: number | null;
+        learned: string | null;
+        url: string | null;
+        image: {
+          url: string | null;
+        } | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        place: string | null;
+        detail: string | null;
+      }> | null;
+    }
+  | null;
+
+// Source: ../web/src/sanity/queries.ts
 // Variable: POSTS_QUERY
-// Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc){    _id, title, "slug": slug.current, excerpt, topic, publishedAt  }
+// Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc, _createdAt desc, _id asc){ _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,  "cover": cover{ alt, "url": asset->url },  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]) }
 export type POSTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
   slug: string;
+  kind: "analysis" | "blog" | null;
   excerpt: string | null;
-  topic: "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+  topic:
+    | "Design"
+    | "Leadership"
+    | "Marketing"
+    | "Photography"
+    | "Planning"
+    | "Video"
+    | null;
   publishedAt: string | null;
+  cover: {
+    alt: string | null;
+    url: string | null;
+  } | null;
+  minutes: number | 1;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: POST_QUERY
-// Query: *[_type == "post" && slug.current == $slug][0]{    _id, title, excerpt, topic, publishedAt,    body[]{      ...,      _type == "image" => {        alt, "url": asset->url,        "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height      }    }  }
+// Query: *[_type == "post" && slug.current == $slug][0]{    _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,  "cover": cover{ alt, "url": asset->url },  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]),    body[]{ ..., _type == "image" => { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } }  }
 export type POST_QUERY_RESULT = {
   _id: string;
   title: string | null;
+  slug: string | null;
+  kind: "analysis" | "blog" | null;
   excerpt: string | null;
-  topic: "Design" | "Leadership" | "Marketing" | "Photography" | "Video" | null;
+  topic:
+    | "Design"
+    | "Leadership"
+    | "Marketing"
+    | "Photography"
+    | "Planning"
+    | "Video"
+    | null;
   publishedAt: string | null;
+  cover: {
+    alt: string | null;
+    url: string | null;
+  } | null;
+  minutes: number | 1;
   body: Array<
     | {
         children?: Array<{
@@ -677,12 +841,13 @@ export type POST_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_id == "siteSettings"][0]{ name, role, headline, intro }': SETTINGS_QUERY_RESULT;
-    '{\n  "settings": *[_id == "siteSettings"][0]{\n    name, role, headline, intro, about, reelUrl, email, whatsapp,\n    "cv": cv.asset->url,\n    "portrait": portrait{ alt, "url": asset->url },\n    skills, tools, languages,\n    "education": education[]{ _key, title, place, detail },\n    "services": services[]{ _key, title, covers, benefit },\n    "certificates": certificates[]{ _key, title, issuer, year, url },\n    "socials": socials[]{ _key, label, url }\n  },\n  "projects": *[_type == "project" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, summary, category, role,\n    "cover": cover{ alt, "url": asset->url }\n  },\n  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){\n    _id, organisation, role, engagement, place, start, end, yearsOnly, summary, url\n  },\n  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },\n  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  },\n  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }\n}': HOME_QUERY_RESULT;
-    '*[_type == "project" && defined(slug.current)]{ "slug": slug.current }': PROJECT_SLUGS_QUERY_RESULT;
-    '*[_type == "project" && slug.current == $slug][0]{\n    _id, title, summary, category, role, problem, insight, strategy, result, lesson,\n    "cover": cover{ alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }\n  }': PROJECT_QUERY_RESULT;
-    '*[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    _id, title, "slug": slug.current, excerpt, topic, publishedAt\n  }': POSTS_QUERY_RESULT;
-    '*[_type == "post" && slug.current == $slug][0]{\n    _id, title, excerpt, topic, publishedAt,\n    body[]{\n      ...,\n      _type == "image" => {\n        alt, "url": asset->url,\n        "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height\n      }\n    }\n  }': POST_QUERY_RESULT;
+    '*[_id == "siteSettings"][0]{\n  name, role, intro, email, whatsapp, "socials": socials[]{ _key, label, url }\n}': SITE_QUERY_RESULT;
+    '{\n  "settings": *[_id == "siteSettings"][0]{\n    name, headline, intro, about, reelUrl, whatsapp,\n    "cv": cv.asset->url,\n    "portrait": portrait{ alt, "url": asset->url },\n    skills, tools, languages,\n    "education": education[]{ _key, title, place, detail },\n    "services": services[]{ _key, title, covers, benefit },\n    "certificates": certificates[]{ _key, title, issuer, year, url }\n  },\n  "projects": *[_type == "project" && defined(slug.current) && featured == true] | order(publishedAt desc, _id desc)[0...5]{ _id, title, "slug": slug.current, summary, category, "cover": cover{ alt, "url": asset->url } },\n  "experience": *[_type == "experience" && defined(start) && defined(engagement)] | order(start desc){\n    _id, organisation, "logo": logo.asset->url, role, engagement, place, start, end, yearsOnly, summary, url\n  },\n  "testimonials": *[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role },\n  "analysis": *[_type == "post" && kind == "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{ _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,\n  "cover": cover{ alt, "url": asset->url },\n  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]) },\n  "posts": *[_type == "post" && kind != "analysis" && defined(slug.current)] | order(publishedAt desc)[0...3]{ _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,\n  "cover": cover{ alt, "url": asset->url },\n  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]) }\n}': HOME_QUERY_RESULT;
+    '*[_type == "project" && defined(slug.current)] | order(featured desc, publishedAt desc, _id desc){ _id, title, "slug": slug.current, summary, category, "cover": cover{ alt, "url": asset->url }, featured }': PROJECTS_QUERY_RESULT;
+    '*[_type == "project" && slug.current == $slug][0]{\n    title, summary, category, client, role, tools, link, videoUrl, "video": videoFile.asset->url,\n    problem, insight, strategy, result, lesson,\n    "cover": cover{ alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n    "gallery": gallery[]{ _key, caption, alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }\n  }': PROJECT_QUERY_RESULT;
+    '*[_id == "siteSettings"][0]{\n  "certificates": certificates[]{ _key, title, issuer, year, learned, url, "image": image{ "url": asset->url } },\n  "education": education[]{ _key, title, place, detail }\n}': CERTIFICATES_QUERY_RESULT;
+    '*[_type == "post" && defined(slug.current)] | order(publishedAt desc, _createdAt desc, _id asc){ _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,\n  "cover": cover{ alt, "url": asset->url },\n  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]) }': POSTS_QUERY_RESULT;
+    '*[_type == "post" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, kind, excerpt, topic, publishedAt,\n  "cover": cover{ alt, "url": asset->url },\n  "minutes": math::max([1, round(length(pt::text(body)) / 1100)]),\n    body[]{ ..., _type == "image" => { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } }\n  }': POST_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

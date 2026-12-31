@@ -9,6 +9,7 @@ export const siteSettings = defineType({
   groups: [
     {name: 'intro', title: 'Introduction', default: true},
     {name: 'about', title: 'About'},
+    {name: 'certificates', title: 'Certificates'},
     {name: 'services', title: 'Services'},
     {name: 'contact', title: 'Contact'},
   ],
@@ -69,8 +70,9 @@ export const siteSettings = defineType({
     defineField({name: 'languages', type: 'array', group: 'about', of: [defineArrayMember({type: 'string'})], options: {layout: 'tags'}}),
     defineField({
       name: 'certificates',
+      description: 'Drag to change the order. They show on the Certificates page and in short on the homepage.',
       type: 'array',
-      group: 'about',
+      group: 'certificates',
       of: [
         defineArrayMember({
           type: 'object',
@@ -79,9 +81,22 @@ export const siteSettings = defineType({
             defineField({name: 'title', type: 'string', validation: (rule) => rule.required()}),
             defineField({name: 'issuer', title: 'Given by', type: 'string'}),
             defineField({name: 'year', type: 'number'}),
-            defineField({name: 'url', title: 'Proof link', type: 'url'}),
+            defineField({
+              name: 'learned',
+              title: 'What you took from it',
+              description: 'One or two sentences.',
+              type: 'text',
+              rows: 3,
+            }),
+            defineField({
+              name: 'image',
+              title: 'Picture of the certificate',
+              description: 'Anyone can see this, so hide ID numbers and your home address.',
+              type: 'image',
+            }),
+            defineField({name: 'url', title: 'Proof link', description: 'For example the Credly or course page.', type: 'url'}),
           ],
-          preview: {select: {title: 'title', subtitle: 'issuer'}},
+          preview: {select: {title: 'title', subtitle: 'issuer', media: 'image'}},
         }),
       ],
     }),

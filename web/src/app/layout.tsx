@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Caveat, Familjen_Grotesk, Shrikhand } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
 import { client } from "@/sanity/client";
-import { SETTINGS_QUERY } from "@/sanity/queries";
+import { SITE_QUERY } from "@/sanity/queries";
 import "./globals.css";
 
 const familjen = Familjen_Grotesk({ variable: "--font-familjen", subsets: ["latin"] });
@@ -10,9 +11,10 @@ const shrikhand = Shrikhand({ variable: "--font-shrikhand", subsets: ["latin"], 
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600", preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await client.fetch(SETTINGS_QUERY);
+  const settings = await client.fetch(SITE_QUERY);
   const name = settings?.name ?? "Portfolio";
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
     title: { default: name, template: `%s | ${name}` },
     description: settings?.intro ?? undefined,
   };
@@ -21,7 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${familjen.variable} ${shrikhand.variable} ${caveat.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }

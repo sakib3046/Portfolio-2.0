@@ -14,6 +14,12 @@ export const experience = defineType({
       type: 'string',
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: 'logo',
+      title: 'Company logo',
+      description: 'Optional. A square PNG or JPG works best (not SVG). Without one, the timeline shows the first letter of the name.',
+      type: 'image',
+    }),
     defineField({name: 'role', title: 'Your role', type: 'string', validation: (rule) => rule.required()}),
     defineField({
       name: 'engagement',
@@ -62,9 +68,10 @@ export const experience = defineType({
   ],
   orderings: [{name: 'newest', title: 'Newest', by: [{field: 'start', direction: 'desc'}]}],
   preview: {
-    select: {title: 'organisation', role: 'role', engagement: 'engagement'},
-    prepare: ({title, role, engagement}) => ({
+    select: {title: 'organisation', role: 'role', engagement: 'engagement', media: 'logo'},
+    prepare: ({title, role, engagement, media}) => ({
       title,
+      media,
       subtitle: [role, engagement].filter(Boolean).join(', '),
     }),
   },

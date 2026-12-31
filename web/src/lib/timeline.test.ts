@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildTimeline, type Experience } from "./timeline.ts";
 
 const job = (id: string, start: string, end: string | null, extra: Partial<Experience> = {}): Experience => ({
-  id, organisation: id, role: "Designer", engagement: "Freelance", place: null, yearsOnly: false, summary: null, url: null, start, end, ...extra,
+  id, organisation: id, logo: null, role: "Designer", engagement: "Freelance", place: null, yearsOnly: false, summary: null, url: null, start, end, ...extra,
 });
 const today = "2026-12-30";
 const find = (timeline: ReturnType<typeof buildTimeline>, id: string) =>

@@ -1,13 +1,14 @@
 import {CaseIcon} from '@sanity/icons/Case'
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
 export const project = defineType({
   name: 'project',
-  title: 'Case study',
+  title: 'Project',
   type: 'document',
   icon: CaseIcon,
   groups: [
     {name: 'basics', title: 'Basics', default: true},
+    {name: 'media', title: 'Pictures and video'},
     {name: 'story', title: 'Marketing story'},
   ],
   fields: [
@@ -22,7 +23,7 @@ export const project = defineType({
     }),
     defineField({
       name: 'summary',
-      description: 'One or two sentences: the problem and what changed.',
+      description: 'One or two sentences: what it is, and what changed if you know.',
       type: 'text',
       rows: 3,
       group: 'basics',
@@ -32,8 +33,21 @@ export const project = defineType({
       name: 'category',
       type: 'string',
       group: 'basics',
-      options: {list: ['Campaign', 'Video', 'Design', 'Motion', 'Photo'], layout: 'radio'},
+      options: {
+        list: ['Campaign', 'Branding', 'Social media', 'Print', 'Illustration', 'Motion', 'Video', 'Photo'],
+        layout: 'radio',
+      },
+      validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: 'featured',
+      title: 'Show on the homepage',
+      description: 'The homepage shows the five newest projects that have this switched on.',
+      type: 'boolean',
+      group: 'basics',
+      initialValue: false,
+    }),
+    defineField({name: 'client', type: 'string', group: 'basics'}),
     defineField({
       name: 'role',
       title: 'My part',
@@ -42,9 +56,17 @@ export const project = defineType({
       group: 'basics',
     }),
     defineField({
+      name: 'tools',
+      title: 'Made with',
+      type: 'array',
+      group: 'basics',
+      of: [defineArrayMember({type: 'string'})],
+      options: {layout: 'tags'},
+    }),
+    defineField({
       name: 'cover',
       type: 'image',
-      group: 'basics',
+      group: ['basics', 'media'],
       options: {hotspot: true},
       fields: [
         defineField({
@@ -61,6 +83,45 @@ export const project = defineType({
       description: 'Newest shows first.',
       type: 'date',
       group: 'basics',
+    }),
+    defineField({
+      name: 'gallery',
+      title: 'More pictures',
+      type: 'array',
+      group: 'media',
+      options: {layout: 'grid'},
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({name: 'alt', title: 'Image description', type: 'string'}),
+            defineField({name: 'caption', description: 'Shown under the picture.', type: 'string'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'videoUrl',
+      title: 'Video link',
+      description: 'A YouTube or Vimeo link. Best for anything longer than a few seconds.',
+      type: 'url',
+      group: 'media',
+    }),
+    defineField({
+      name: 'videoFile',
+      title: 'Short video file',
+      description: 'An MP4 under about 10 MB. Used when there is no video link.',
+      type: 'file',
+      group: 'media',
+      options: {accept: 'video/mp4'},
+    }),
+    defineField({
+      name: 'link',
+      title: 'Link to the project elsewhere',
+      description: 'For example Behance, or the live website.',
+      type: 'url',
+      group: 'media',
     }),
     defineField({name: 'problem', description: 'What did the business need?', type: 'text', group: 'story'}),
     defineField({name: 'insight', description: 'What did you learn about customers and competitors?', type: 'text', group: 'story'}),

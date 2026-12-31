@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CaseStudies } from "@/components/case-studies";
 import { ExperienceTimeline } from "@/components/experience-timeline";
-import { PostList } from "@/components/post-list";
+import { PostGrid } from "@/components/post-grid";
+import { ProjectGrid } from "@/components/project-grid";
+import { SiteNav } from "@/components/site-nav";
 import { SlicedBottle } from "@/components/sliced-bottle";
 import { videoEmbed } from "@/lib/format";
-import { samples, showSamples } from "@/lib/samples";
+import { sampleTestimonials, showSamples } from "@/lib/samples";
 import { buildTimeline } from "@/lib/timeline";
 import { client } from "@/sanity/client";
 import { HOME_QUERY } from "@/sanity/queries";
@@ -43,19 +44,9 @@ function FactList({ title, items }: { title: string; items: Fact[] }) {
 }
 
 export default async function Home() {
-  const content = await client.fetch(HOME_QUERY);
-  const settings = content.settings;
-  const sampled: string[] = [];
-  const section = <Key extends keyof typeof samples>(key: Key) => {
-    if (content[key].length || !showSamples) return content[key];
-    sampled.push(key);
-    return samples[key];
-  };
-  const projects = section("projects");
-  const experience = section("experience");
-  const testimonials = section("testimonials");
-  const analysis = section("analysis");
-  const posts = section("posts");
+  const { settings, projects, experience, analysis, posts, ...content } = await client.fetch(HOME_QUERY);
+  const sampled = showSamples && !content.testimonials.length;
+  const testimonials = sampled ? sampleTestimonials : content.testimonials;
 
   const timeline = buildTimeline(
     experience.flatMap(({ _id, organisation, role, engagement, start, ...rest }) =>
@@ -71,37 +62,23 @@ export default async function Home() {
   );
   const reel = videoEmbed(settings?.reelUrl);
   const whatsapp = settings?.whatsapp?.replace(/\D/g, "");
-  const socials = settings?.socials ?? [];
-  const hasContact = Boolean(settings?.email || whatsapp || socials.length);
-
-  const links = [
-    projects.length > 0 && ["Work", "#work"],
-    ["About", "#about"],
-    timeline && ["Experience", "#experience"],
-    ["Services", "#services"],
-    posts.length > 0 && ["Blog", "/blog"],
-  ].filter((link) => Array.isArray(link));
 
   return (
     <>
-      {sampled.length > 0 && (
+      {sampled && (
         <p className="bg-ink px-4 py-2 text-center text-white">
-          Preview: sample content fills the empty sections. The live site hides them.
+          Preview: the testimonials are samples. The live site hides them until you add real ones.
         </p>
       )}
       <header className="hero">
-        <nav aria-label="Main">
-          <Link href="/" className="me">{settings?.name ?? "Portfolio"}</Link>
-          {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-          {hasContact && <a href="#contact" className="btn">Contact</a>}
-        </nav>
+        <SiteNav />
         <div className="hero-text">
           <h1>{settings?.headline ?? FALLBACK.headline}</h1>
           <div>
             <p>{settings?.intro ?? FALLBACK.intro}</p>
             <div className="btn-row">
               {projects.length > 0
-                ? <a href="#work" className="btn">See my work</a>
+                ? <Link href="/work" className="btn">See my work</Link>
                 : <a href="#services" className="btn">See what I do</a>}
               {timeline && <a href="#experience" className="btn line">My experience</a>}
             </div>
@@ -113,8 +90,8 @@ export default async function Home() {
       <main>
         {projects.length > 0 && (
           <section className="band" id="work">
-            <div className="band-head"><h2>Case studies</h2><p>The problem, the thinking and what changed.</p></div>
-            <CaseStudies projects={projects} />
+            <div className="band-head"><h2>Selected work</h2><Link href="/work" className="btn line">All projects</Link></div>
+            <ProjectGrid projects={projects} />
           </section>
         )}
 
@@ -155,7 +132,7 @@ export default async function Home() {
         {analysis.length > 0 && (
           <section className="band">
             <div className="band-head"><h2>How I think</h2><p>Marketing analysis in my own words.</p></div>
-            <PostList posts={analysis} />
+            <PostGrid posts={analysis} />
           </section>
         )}
 
@@ -177,7 +154,7 @@ export default async function Home() {
 
         {hasBackground && (
           <section className="band">
-            <div className="band-head"><h2>Training and tools</h2></div>
+            <div className="band-head"><h2>Training and tools</h2><Link href="/certificates" className="btn line">All certificates</Link></div>
             <div className="background">
               {education.length > 0 && <FactList title="Education" items={education.map((item) => ({ ...item, detail: [item.place, item.detail].filter(Boolean).join(". ") }))} />}
               {certificates.length > 0 && <FactList title="Certificates" items={certificates.map((item) => ({ ...item, detail: [item.issuer, item.year].filter(Boolean).join(", ") }))} />}
@@ -207,24 +184,10 @@ export default async function Home() {
         {posts.length > 0 && (
           <section className="band">
             <div className="band-head"><h2>From the blog</h2><Link href="/blog" className="btn line">All posts</Link></div>
-            <PostList posts={posts} />
+            <PostGrid posts={posts} />
           </section>
         )}
       </main>
-
-      <footer className={hasContact ? "band hot" : "band hot slim"} id="contact">
-        {hasContact && (
-          <>
-            <h2>Have a campaign in mind?</h2>
-            <div className="contact-links">
-              {settings?.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
-              {whatsapp && <a href={`https://wa.me/${whatsapp}`}>WhatsApp {settings?.whatsapp}</a>}
-            </div>
-            <ul className="socials">{socials.map((item) => <li key={item._key}><a href={item.url ?? "#"}>{item.label}</a></li>)}</ul>
-          </>
-        )}
-        <p>{[settings?.name, settings?.role ?? "Creative visualizer in marketing"].filter(Boolean).join(", ")}</p>
-      </footer>
     </>
   );
 }

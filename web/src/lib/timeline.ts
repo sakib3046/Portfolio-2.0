@@ -1,6 +1,7 @@
 export type Experience = {
   id: string;
   organisation: string;
+  logo: string | null;
   role: string;
   engagement: string;
   place: string | null;
@@ -67,9 +68,10 @@ const wholeYears = (item: Experience): Experience => ({
   end: item.end && `${item.end.slice(0, 4)}-12-31`,
 });
 
+const LOGO_PX = 46; // the company logo and the gap next to it
 const labelWidth = (item: Experience) => {
   const second = item.place ? `${item.role}, ${item.place}` : item.role;
-  const px = Math.max(item.organisation.length * 9, second.length * 7.6) + 30;
+  const px = Math.max(item.organisation.length * 9, second.length * 7.6) + 30 + LOGO_PX;
   return Math.min(100, (px / TRACK_PX) * 100);
 };
 

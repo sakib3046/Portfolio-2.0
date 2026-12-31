@@ -1,14 +1,26 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import type { Timeline, TimelineItem } from "@/lib/timeline";
+
+function Logo({ item }: { item: TimelineItem }) {
+  return (
+    <span className="logo" data-letter={!item.logo || undefined} aria-hidden="true">
+      {item.logo ? <Image src={item.logo} alt="" width={64} height={64} /> : item.organisation[0]}
+    </span>
+  );
+}
 
 function Details({ item }: { item: TimelineItem }) {
   return (
     <>
-      <div>
-        <h3>{item.organisation}</h3>
-        <p>{item.role}</p>
+      <div className="timeline-company">
+        <Logo item={item} />
+        <div>
+          <h3>{item.organisation}</h3>
+          <p>{item.role}</p>
+        </div>
       </div>
       <div>
         <p className="font-semibold">{item.dates}</p>
@@ -53,9 +65,12 @@ export function ExperienceTimeline({ timeline }: { timeline: Timeline }) {
                 <button type="button" aria-pressed={item.id === selectedId} onClick={() => setSelectedId(item.id)}>
                   <span className="timeline-bar" data-ongoing={item.ongoing || undefined} aria-hidden="true" />
                   <span className="timeline-label">
-                    <strong>{item.organisation}</strong>
-                    <span>{item.place ? `${item.role}, ${item.place.toLowerCase()}` : item.role}</span>
-                    <span className="sr-only">. {item.dates}</span>
+                    <Logo item={item} />
+                    <span className="timeline-text">
+                      <strong>{item.organisation}</strong>
+                      <span>{item.place ? `${item.role}, ${item.place.toLowerCase()}` : item.role}</span>
+                      <span className="sr-only">. {item.dates}</span>
+                    </span>
                   </span>
                 </button>
                 {item.id === selectedId && <div className="timeline-inline"><Details item={item} /></div>}

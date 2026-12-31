@@ -1,18 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PostList } from "@/components/post-list";
+import { PostGrid } from "@/components/post-grid";
+import { SiteNav } from "@/components/site-nav";
 import { client } from "@/sanity/client";
 import { POSTS_QUERY } from "@/sanity/queries";
 
-export const metadata: Metadata = { title: "Blog" };
+export const metadata: Metadata = {
+  title: "Blog",
+  description: "Short, practical posts on marketing, planning and design.",
+};
 
 export default async function Blog() {
   const posts = await client.fetch(POSTS_QUERY);
   return (
-    <main className="band">
-      <Link href="/" className="font-semibold underline">Back to home</Link>
-      <h1 className="mt-8 mb-12">Blog</h1>
-      {posts.length ? <PostList posts={posts} /> : <p>The first post is on its way.</p>}
-    </main>
+    <>
+      <header className="page-hero" data-tone="sun">
+        <SiteNav current="/blog" />
+        <div className="hero-text">
+          <h1>Notes from both sides of the brief</h1>
+          <p>Short, practical posts on planning the marketing and making the work.</p>
+        </div>
+      </header>
+      <main className="band">
+        {posts.length ? <PostGrid posts={posts} filterable /> : <p className="text-xl">The first post is on its way.</p>}
+      </main>
+    </>
   );
 }
