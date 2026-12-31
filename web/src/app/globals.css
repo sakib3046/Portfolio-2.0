@@ -231,7 +231,8 @@
   .timeline-group[data-kind="Own business"] { --bar: var(--color-pink); }
   .timeline-group[data-kind="Part-time"] { --bar: #ffa98c; }
   .timeline-group[data-kind="Contract"] { --bar: #8cc4ff; }
-  .timeline-group[data-kind="Freelance"] { --bar: var(--color-sun); }
+  .timeline-group[data-kind="Hybrid"] { --bar: linear-gradient(115deg, var(--color-sky) 80%, var(--color-pink) 80%); }
+  .timeline-group[data-kind="Remote/Freelance"] { --bar: var(--color-sun); }
   .timeline-group[data-kind="Internship"] { --bar: #cdbfc4; }
   .timeline-group > h3 { padding-top: 22px; font-size: 18px; }
   .timeline-group > ul { position: relative; height: calc(var(--lanes) * var(--lane-height) + 12px); }
@@ -244,10 +245,13 @@
   .timeline-item > button:hover .timeline-bar { outline: 2px solid var(--color-ink); outline-offset: -2px; }
   .timeline-item > button[aria-pressed="true"] .timeline-bar { outline: 3px solid var(--color-ink); outline-offset: -3px; }
   .timeline-label { position: relative; display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 12px; font-size: 15px; line-height: 1.4; }
+  @media (max-width: 1160px) {
+    .timeline-label { gap: 7px; padding: 0 8px; font-size: 14px; }
+  }
   .timeline-item:is([data-label="end"], [data-label="before"]) .timeline-label { flex-direction: row-reverse; }
   .timeline-text { min-width: 0; }
-  .logo { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 4px; border-radius: 6px; background: #fff; }
-  .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .logo { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 2px; border-radius: 6px; background: #fff; }
+  .logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
   .logo[data-letter] { background: var(--color-ink); color: #fff; font-size: 19px; font-weight: 700; line-height: 1; }
   .timeline-company { display: flex; align-items: center; gap: 16px; }
   .timeline-company .logo { width: 64px; height: 64px; padding: 6px; font-size: 32px; }

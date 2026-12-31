@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildTimeline, type Experience } from "./timeline.ts";
 
 const job = (id: string, start: string, end: string | null, extra: Partial<Experience> = {}): Experience => ({
-  id, organisation: id, logo: null, role: "Designer", engagement: "Freelance", place: null, yearsOnly: false, summary: null, url: null, start, end, ...extra,
+  id, organisation: id, logo: null, role: "Designer", engagement: "Remote/Freelance", place: null, yearsOnly: false, summary: null, url: null, start, end, ...extra,
 });
 const today = "2026-12-30";
 const find = (timeline: ReturnType<typeof buildTimeline>, id: string) =>
@@ -74,9 +74,11 @@ test("year-only jobs show no months and never claim an uncertain overlap", () =>
 });
 
 test("ongoing bars reach today, and full-time comes first", () => {
-  const timeline = buildTimeline([job("a", "2020-01-01", null), job("b", "2021-01-01", null, { engagement: "Full-time" })], today)!;
+  const timeline = buildTimeline([
+    job("a", "2020-01-01", null), job("b", "2021-01-01", null, { engagement: "Full-time" }), job("c", "2022-01-01", "2022-12-31", { engagement: "Hybrid" }),
+  ], today)!;
   const { barLeft, barWidth } = find(timeline, "a");
   assert.ok(Math.abs(barLeft + barWidth - 100) < 0.001);
-  assert.deepEqual(timeline.groups.map((group) => group.name), ["Full-time", "Freelance"]);
+  assert.deepEqual(timeline.groups.map((group) => group.name), ["Full-time", "Hybrid", "Remote/Freelance"]);
   assert.equal(timeline.defaultId, "b");
 });

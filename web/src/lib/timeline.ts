@@ -35,7 +35,7 @@ export type Timeline = {
   defaultId: string;
 };
 
-const GROUP_ORDER = ["Full-time", "Own business", "Part-time", "Contract", "Freelance", "Internship"];
+const GROUP_ORDER = ["Full-time", "Own business", "Part-time", "Contract", "Hybrid", "Remote/Freelance", "Internship"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // Narrowest track the lanes are drawn on, used to estimate how much room a label needs.

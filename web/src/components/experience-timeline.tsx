@@ -49,7 +49,7 @@ export function ExperienceTimeline({ timeline }: { timeline: Timeline }) {
       </div>
       {timeline.groups.map((group) => (
         <section key={group.name} className="timeline-group" data-kind={group.name}>
-          <h3>{group.name}</h3>
+          <h3>{group.name.replace("/", "/\u200b")}</h3>
           <ul style={{ "--lanes": group.lanes } as CSSProperties}>
             {timeline.ticks.map(({ year, at }) => (
               <li key={year} className="timeline-line" style={{ left: `${at}%` }} aria-hidden="true" />

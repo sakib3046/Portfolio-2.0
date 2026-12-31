@@ -208,7 +208,8 @@ export type Experience = {
     | "Own business"
     | "Part-time"
     | "Contract"
-    | "Freelance"
+    | "Hybrid"
+    | "Remote/Freelance"
     | "Internship";
   place?: "On-site" | "Remote" | "Hybrid";
   start?: string;
@@ -596,11 +597,12 @@ export type HOME_QUERY_RESULT = {
     role: string | null;
     engagement:
       | "Contract"
-      | "Freelance"
       | "Full-time"
+      | "Hybrid"
       | "Internship"
       | "Own business"
-      | "Part-time";
+      | "Part-time"
+      | "Remote/Freelance";
     place: "Hybrid" | "On-site" | "Remote" | null;
     start: string;
     end: string | null;

@@ -26,7 +26,7 @@ export const experience = defineType({
       title: 'Type of work',
       type: 'string',
       options: {
-        list: ['Full-time', 'Own business', 'Part-time', 'Contract', 'Freelance', 'Internship'],
+        list: ['Full-time', 'Own business', 'Part-time', 'Contract', 'Hybrid', 'Remote/Freelance', 'Internship'],
         layout: 'radio',
       },
       validation: (rule) => rule.required(),

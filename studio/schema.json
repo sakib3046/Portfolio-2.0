@@ -1235,7 +1235,11 @@
             },
             {
               "type": "string",
-              "value": "Freelance"
+              "value": "Hybrid"
+            },
+            {
+              "type": "string",
+              "value": "Remote/Freelance"
             },
             {
               "type": "string",
